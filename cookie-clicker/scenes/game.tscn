@@ -44,5 +44,9 @@ text = "0 Cookies"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="SaveTimer" type="Timer" parent="." unique_id=1225117828]
+wait_time = 30.0
+autostart = true
+
 [connection signal="cookies_changed" from="." to="Stats" method="_on_game_cookies_changed"]
 [connection signal="button_down" from="CenterContainer/CookieButton" to="." method="_on_cookie_button_down"]

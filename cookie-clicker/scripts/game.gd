@@ -2,14 +2,18 @@ extends Control
 
 const save_path = "user://userdata.save"
 
-var cookies = 0
-var amount_per_click = 1
+var cookies: float = 0.0
+var amount_per_click: float = 1
 
 signal cookies_changed
 
 func _ready():
 	load_data()
 	emit_signal("cookies_changed", cookies)
+	
+func _notification(what):
+	if what  == NOTIFICATION_WM_CLOSE_REQUEST:
+		save_data()
 
 func save_data():
 	var data = {
@@ -32,4 +36,3 @@ func load_data():
 func _on_cookie_button_down() -> void:
 	cookies += amount_per_click
 	emit_signal("cookies_changed", cookies)
-	save_data()
