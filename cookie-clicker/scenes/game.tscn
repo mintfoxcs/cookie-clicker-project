@@ -73,5 +73,6 @@ text = "Reset Save"
 
 [connection signal="cookies_changed" from="." to="Stats" method="_on_game_cookies_changed"]
 [connection signal="button_down" from="CenterContainer/CookieButton" to="." method="_on_cookie_button_down"]
+[connection signal="timeout" from="SaveTimer" to="." method="_on_save_timer_timeout"]
 [connection signal="pressed" from="BuildingButton" to="." method="_on_building_button_pressed"]
 [connection signal="pressed" from="ResetButton" to="." method="_on_reset_button_pressed"]

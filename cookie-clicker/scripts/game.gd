@@ -2,11 +2,13 @@ extends Control
 
 const save_path = "user://userdata.save"
 
+@onready var building_button: Button = $BuildingButton
 var cookies: float = 0.0
 var amount_per_click: float = 1.0
 var cookies_per_second: float = 0.0
 var building_count: int = 0
 const building_earns: float = 0.1
+const building_base_cost: float = 25.0
 
 signal cookies_changed
 
@@ -41,7 +43,8 @@ func load_data():
 			building_count = data.get("buildings", 0)
 	else:
 		save_data()	
-	cookies_per_second = building_count*building_earns
+	update_cookies_per_second()
+	update_building_button()
 
 func _on_cookie_button_down() -> void:
 	cookies += amount_per_click
@@ -49,13 +52,31 @@ func _on_cookie_button_down() -> void:
 
 
 func _on_building_button_pressed() -> void:
-	building_count += 1
-	cookies_per_second = building_count*building_earns
+	if cookies >= get_building_cost():
+		cookies = cookies - get_building_cost()
+		building_count += 1
+		update_cookies_per_second()
+		update_building_button()
 
 
 func _on_reset_button_pressed() -> void:
 	cookies = 0.0
 	building_count = 0
-	cookies_per_second = building_count*building_earns
+	update_cookies_per_second()
+	update_building_button()
 	emit_signal("cookies_changed", cookies)
 	save_data()
+	
+	
+func get_building_cost() -> float:
+	return ceil(building_base_cost * pow(1.15, building_count))
+	
+func update_cookies_per_second() -> void:
+	cookies_per_second = building_count*building_earns
+
+
+func _on_save_timer_timeout() -> void:
+	save_data()
+	
+func update_building_button() -> void:
+	building_button.text = "Buy building (" + Format.number(get_building_cost()) + ")"
