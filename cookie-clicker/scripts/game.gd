@@ -6,11 +6,10 @@ const save_path = "user://userdata.save"
 var cookies: float = 0.0
 var amount_per_click: float = 1.0
 var cookies_per_second: float = 0.0
-var building_count: int = 0
-const building_earns: float = 0.1
-const building_base_cost: float = 25.0
+var buildings: Array[Building] = [Building.new("Oven", 25.0, 0.1), Building.new("Bakery", 10.0, 1.0)]
 
 signal cookies_changed
+signal cps_changed
 
 func _ready():
 	load_data()
@@ -25,9 +24,12 @@ func _process(delta):
 	emit_signal("cookies_changed", cookies)
 
 func save_data():
+	var counts = {}
+	for b in buildings:
+		counts[b.name] = b.count
 	var data = {
 		"cookies": cookies,
-		"buildings": building_count,
+		"building_counts": counts,
 	}
 	var file = FileAccess.open(save_path, FileAccess.WRITE)
 	file.store_var(data)
@@ -40,7 +42,9 @@ func load_data():
 		file.close()
 		if typeof(data) == TYPE_DICTIONARY:
 			cookies = data.get("cookies", 0)
-			building_count = data.get("buildings", 0)
+			var counts = data.get("building_counts", {})
+			for b in buildings:
+				b.count = counts.get(b.name, 0)
 	else:
 		save_data()	
 	update_cookies_per_second()
@@ -52,31 +56,35 @@ func _on_cookie_button_down() -> void:
 
 
 func _on_building_button_pressed() -> void:
-	if cookies >= get_building_cost():
-		cookies = cookies - get_building_cost()
-		building_count += 1
+	if cookies >= buildings[0].get_cost():
+		cookies -= buildings[0].get_cost()
+		buildings[0].count += 1
 		update_cookies_per_second()
 		update_building_button()
 
 
 func _on_reset_button_pressed() -> void:
 	cookies = 0.0
-	building_count = 0
+	for b in buildings:
+		b.count = 0
 	update_cookies_per_second()
 	update_building_button()
 	emit_signal("cookies_changed", cookies)
 	save_data()
 	
-	
-func get_building_cost() -> float:
-	return ceil(building_base_cost * pow(1.15, building_count))
-	
 func update_cookies_per_second() -> void:
-	cookies_per_second = building_count*building_earns
+	cookies_per_second = 0.0 #Resets cps to prevent compounding
+	for b in buildings:
+		cookies_per_second += b.get_output()
+	emit_signal("cps_changed", cookies_per_second)
 
 
 func _on_save_timer_timeout() -> void:
 	save_data()
 	
 func update_building_button() -> void:
-	building_button.text = "Buy building (" + Format.number(get_building_cost()) + ")"
+	building_button.text = "Buy " + buildings[0].name + " (" + Format.number(buildings[0].get_cost()) + ")"
+
+
+func _on_cps_changed() -> void:
+	pass # Replace with function body.

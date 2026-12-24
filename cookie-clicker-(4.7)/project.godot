@@ -1,0 +1,22 @@
+config_version=5
+
+[application]
+
+config/name="Cookie Clicker (4.7)"
+run/main_scene="uid://dmcy6ml1pxotx"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[display]
+
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+rendering_device/driver.windows="d3d12"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

@@ -44,6 +44,10 @@ text = "0 Cookies"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="CpsLabel" type="Label" parent="Stats" unique_id=915243167]
+layout_mode = 2
+horizontal_alignment = 1
+
 [node name="SaveTimer" type="Timer" parent="." unique_id=1225117828]
 wait_time = 30.0
 autostart = true
@@ -72,6 +76,7 @@ grow_horizontal = 0
 text = "Reset Save"
 
 [connection signal="cookies_changed" from="." to="Stats" method="_on_game_cookies_changed"]
+[connection signal="cps_changed" from="." to="Stats" method="_on_game_cps_changed"]
 [connection signal="button_down" from="CenterContainer/CookieButton" to="." method="_on_cookie_button_down"]
 [connection signal="timeout" from="SaveTimer" to="." method="_on_save_timer_timeout"]
 [connection signal="pressed" from="BuildingButton" to="." method="_on_building_button_pressed"]
