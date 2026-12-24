@@ -2,16 +2,18 @@ extends Control
 
 const save_path = "user://userdata.save"
 
-@onready var building_button: Button = $BuildingButton
+@onready var shop: VBoxContainer = $Shop
 var cookies: float = 0.0
 var amount_per_click: float = 1.0
 var cookies_per_second: float = 0.0
-var buildings: Array[Building] = [Building.new("Oven", 25.0, 0.1), Building.new("Bakery", 10.0, 1.0)]
+var buildings: Array[Building] = [Building.new("Oven", 25.0, 0.1), Building.new("Bakery", 100.0, 1.0)]
+var buttons: Array[Button] = []
 
 signal cookies_changed
 signal cps_changed
 
 func _ready():
+	create_building_buttons()
 	load_data()
 	emit_signal("cookies_changed", cookies)
 	
@@ -48,27 +50,25 @@ func load_data():
 	else:
 		save_data()	
 	update_cookies_per_second()
-	update_building_button()
+	update_building_buttons()
 
 func _on_cookie_button_down() -> void:
 	cookies += amount_per_click
 	emit_signal("cookies_changed", cookies)
-
-
-func _on_building_button_pressed() -> void:
-	if cookies >= buildings[0].get_cost():
-		cookies -= buildings[0].get_cost()
-		buildings[0].count += 1
+		
+func buy_building(building: Building) -> void:
+	if cookies >= building.get_cost():
+		cookies -= building.get_cost()
+		building.count += 1
 		update_cookies_per_second()
-		update_building_button()
-
-
+		update_building_buttons()
+	
 func _on_reset_button_pressed() -> void:
 	cookies = 0.0
 	for b in buildings:
 		b.count = 0
 	update_cookies_per_second()
-	update_building_button()
+	update_building_buttons()
 	emit_signal("cookies_changed", cookies)
 	save_data()
 	
@@ -82,9 +82,14 @@ func update_cookies_per_second() -> void:
 func _on_save_timer_timeout() -> void:
 	save_data()
 	
-func update_building_button() -> void:
-	building_button.text = "Buy " + buildings[0].name + " (" + Format.number(buildings[0].get_cost()) + ")"
-
-
-func _on_cps_changed() -> void:
-	pass # Replace with function body.
+func update_building_buttons() -> void:
+	for i in buildings.size():
+		buttons[i].text = "Buy " + buildings[i].name + " (" + Format.number(buildings[i].get_cost()) + ")"
+	
+func create_building_buttons() -> void:
+	for b in buildings:
+		var button = Button.new()
+		button.text = b.name
+		button.pressed.connect(buy_building.bind(b))
+		shop.add_child(button)
+		buttons.append(button)
